@@ -6,12 +6,14 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
 use App\Http\Controllers\User\MyRequestsController;
 use App\Http\Controllers\User\AllocatedResourcesController;
+use App\Http\Controllers\User\NotificationController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrganizationsController;
 use App\Http\Controllers\Admin\ResourceController;
 use App\Http\Controllers\Admin\RequestController;
 use App\Http\Controllers\Admin\AllocationController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\ExternalProductController;
 
 // Public / Guest Routes
 Route::get('/', function () {
@@ -24,26 +26,31 @@ Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
 Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
 Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.submit');
 
-// Authenticated Logout
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-// Admin-Only Routes & Actions (Protected by auth + role:admin)
+// Admin Routes (Complete with show, edit, update, destroy)
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::resource('organizations', OrganizationsController::class)->only(['index', 'store', 'destroy']);
-    Route::resource('resources', ResourceController::class)->only(['index', 'store', 'destroy']);
-    Route::resource('requests', RequestController::class)->only(['index', 'store', 'update', 'destroy']);
-    Route::resource('allocations', AllocationController::class)->only(['index', 'store', 'destroy']);
+    Route::resource('organizations', OrganizationsController::class);
+    Route::resource('resources', ResourceController::class);
+    Route::resource('requests', RequestController::class);
+    Route::resource('allocations', AllocationController::class);
     Route::get('/reports', [ReportController::class, 'index'])->name('reports');
 });
 
-// Shared / Regular User Routes & Actions (Protected by auth + role:admin,user)
+// User Routes (Complete with show, edit, update, destroy + notifications)
 Route::middleware(['auth', 'role:admin,user'])->prefix('user')->name('user.')->group(function () {
     Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
-    Route::get('/requests', [MyRequestsController::class, 'index'])->name('requests.index');
-    Route::post('/requests', [MyRequestsController::class, 'store'])->name('requests.store');
-    Route::delete('/requests/{id}', [MyRequestsController::class, 'destroy'])->name('requests.destroy');
+    Route::resource('requests', MyRequestsController::class);
     Route::get('/allocations', [AllocatedResourcesController::class, 'index'])->name('allocations.index');
+
+    // Notification Routes
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.readAll');
 });
+
+// External Product API Integration
+Route::get('/external-products', [ExternalProductController::class, 'index'])->name('external.products');

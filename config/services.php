@@ -13,6 +13,13 @@ return [
     | a conventional file to locate the various service credentials.
     |
     */
+    'dummyjson' => [
+        'base_url' => env('DUMMYJSON_BASE_URL', 'https://dummyjson.com'),
+    ],
+
+    'partner_webhook' => [
+        'secret' => env('PARTNER_WEBHOOK_SECRET', 'classroom_secret_2026'),
+    ],
 
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),

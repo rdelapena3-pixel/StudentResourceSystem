@@ -3,14 +3,17 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
-use App\Models\Allocation;
-use Illuminate\Http\Request;
+use App\Services\AllocationService;
 
 class AllocatedResourcesController extends Controller
 {
+    public function __construct(
+        protected AllocationService $allocationService
+    ) {}
+
     public function index()
     {
-        $myAllocations = Allocation::with(['resourceRequest.resource'])->get();
+        $myAllocations = $this->allocationService->getUserAllocations(auth()->id());
         return view('User.allocations', compact('myAllocations'));
     }
 }

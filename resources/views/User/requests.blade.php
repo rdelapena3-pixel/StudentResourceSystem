@@ -190,7 +190,7 @@
 
     .request-table {
         width: 100%;
-        min-width: 950px;
+        min-width: 980px;
         border-collapse: collapse;
         white-space: nowrap;
     }
@@ -274,23 +274,54 @@
         color: #59675e;
     }
 
-    .btn-cancel-request {
+    /* Action Buttons */
+    .action-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .btn-action {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 6px;
-        padding: 6px 12px;
-        border: 1px solid #f2cecb;
+        gap: 5px;
+        padding: 6px 10px;
         border-radius: 6px;
-        background: #fff5f4;
-        color: #bf3c35;
         font-size: 11px;
         font-weight: 600;
+        text-decoration: none;
         cursor: pointer;
         transition: background 0.2s;
     }
 
-    .btn-cancel-request:hover {
+    .btn-view {
+        border: 1px solid #cbe4f5;
+        background: #eef8ff;
+        color: #2b6f95;
+    }
+
+    .btn-view:hover {
+        background: #dceffc;
+    }
+
+    .btn-edit {
+        border: 1px solid #f0dfa8;
+        background: #fff9e6;
+        color: #9a6a00;
+    }
+
+    .btn-edit:hover {
+        background: #ffefc2;
+    }
+
+    .btn-delete {
+        border: 1px solid #f2cecb;
+        background: #fff5f4;
+        color: #bf3c35;
+    }
+
+    .btn-delete:hover {
         background: #fde5e3;
     }
 
@@ -351,7 +382,7 @@
     }
 
     .form-group {
-        margin-bottom: 15px;
+        margin-bottom: 10px;
     }
 
     .form-group label {
@@ -359,6 +390,7 @@
         margin-bottom: 5px;
         font-weight: 600;
         font-size: 13px;
+        color: #2c4a37;
     }
 
     .form-control {
@@ -368,6 +400,7 @@
         border-radius: 8px;
         font-size: 13px;
         outline: none;
+        box-sizing: border-box;
     }
 
     .form-control:focus {
@@ -415,6 +448,20 @@
         </div>
     @endif
 
+    @if($errors->any())
+        <div class="request-alert request-error-alert" role="alert">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <div>
+                <strong>Please fix the following errors:</strong>
+                <ul style="margin: 5px 0 0 18px; padding: 0;">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
+    @endif
+
     @php
         $listRequests = $myRequests ?? $requests ?? collect();
     @endphp
@@ -445,13 +492,13 @@
         </div>
     </div>
 
-    <!-- 1. Form para sa paghimo og Request - Naa na sa ibabaw -->
+    <!-- 1. Form para sa paghimo og Request (With Name, School ID, Address, Organization) -->
     <div class="request-panel">
         <div class="panel-heading">
             <i class="fa-solid fa-plus-circle"></i>
             <div>
                 <h3>Request a New Resource</h3>
-                <p>Fill out the form below to request equipment or resources from the admin.</p>
+                <p>Fill out your personal details and resource information below.</p>
             </div>
         </div>
 
@@ -459,23 +506,48 @@
             @csrf
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px;">
                 <div class="form-group">
+                    <label for="requester_name">Full Name</label>
+                    <input type="text" name="requester_name" id="requester_name" class="form-control" value="{{ old('requester_name', auth()->user()->name) }}" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="school_id">School ID</label>
+                    <input type="text" name="school_id" id="school_id" class="form-control" value="{{ old('school_id') }}" placeholder="e.g. 2026-00123" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Address</label>
+                    <input type="text" name="address" id="address" class="form-control" value="{{ old('address') }}" placeholder="Barangay / City" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="organization_id">Organization</label>
+                    <select name="organization_id" id="organization_id" class="form-control" required>
+                        <option value="">-- Choose Organization --</option>
+                        @foreach($organizations as $org)
+                            <option value="{{ $org->id }}" {{ old('organization_id') == $org->id ? 'selected' : '' }}>{{ $org->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="form-group">
                     <label for="resource_id">Select Resource</label>
                     <select name="resource_id" id="resource_id" class="form-control" required>
                         <option value="">-- Choose Resource --</option>
                         @foreach($resources as $resource)
-                            <option value="{{ $resource->id }}">{{ $resource->name }}</option>
+                            <option value="{{ $resource->id }}" {{ old('resource_id') == $resource->id ? 'selected' : '' }}>{{ $resource->name }}</option>
                         @endforeach
                     </select>
                 </div>
 
                 <div class="form-group">
                     <label for="quantity_requested">Quantity</label>
-                    <input type="number" name="quantity_requested" id="quantity_requested" class="form-control" min="1" required>
+                    <input type="number" name="quantity_requested" id="quantity_requested" class="form-control" value="{{ old('quantity_requested') }}" min="1" required>
                 </div>
 
                 <div class="form-group">
                     <label for="date_needed">Date Needed</label>
-                    <input type="date" name="date_needed" id="date_needed" class="form-control" required>
+                    <input type="date" name="date_needed" id="date_needed" class="form-control" value="{{ old('date_needed') }}" required>
                 </div>
             </div>
 
@@ -487,13 +559,13 @@
         </form>
     </div>
 
-    <!-- 2. Listahan sa mga Requests (Tracker) - Naa na sa ubos -->
+    <!-- 2. Listahan sa mga Requests (Tracker with View Details, Edit, Delete) -->
     <div class="request-panel">
         <div class="panel-heading">
             <i class="fa-solid fa-list-check"></i>
             <div>
                 <h3>My Request Status Tracker</h3>
-                <p>Monitor whether your requests have been approved or rejected by the admin.</p>
+                <p>Monitor, view details, edit, or delete your resource requests.</p>
             </div>
         </div>
 
@@ -502,6 +574,7 @@
                 <thead>
                     <tr>
                         <th>ID</th>
+                        <th>Requester</th>
                         <th>Resource</th>
                         <th>Quantity</th>
                         <th>Date Needed</th>
@@ -514,6 +587,10 @@
                     @forelse($listRequests as $req)
                         <tr>
                             <td><span class="request-id">#{{ $req->id }}</span></td>
+                            <td>
+                                <span class="request-name">{{ $req->requester_name ?? auth()->user()->name }}</span><br>
+                                <small style="color:#829087;">ID: {{ $req->school_id ?? 'N/A' }}</small>
+                            </td>
                             <td><span class="request-name">{{ $req->resource->name ?? 'N/A' }}</span></td>
                             <td>{{ $req->quantity_requested }}</td>
                             <td>
@@ -545,22 +622,33 @@
                                 </span>
                             </td>
                             <td>
-                                @if($req->status === 'Pending')
-                                    <form action="{{ route('user.requests.destroy', $req->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to cancel this request?');">
+                                <div class="action-group">
+                                    <!-- View Details -->
+                                    <a href="{{ route('user.requests.show', $req->id) }}" class="btn-action btn-view" title="View Details">
+                                        <i class="fa-solid fa-eye"></i> View
+                                    </a>
+
+                                    <!-- Edit (Available when Pending) -->
+                                    @if($req->status === 'Pending')
+                                        <a href="{{ route('user.requests.edit', $req->id) }}" class="btn-action btn-edit" title="Edit Request">
+                                            <i class="fa-solid fa-pen-to-square"></i> Edit
+                                        </a>
+                                    @endif
+
+                                    <!-- Delete -->
+                                    <form action="{{ route('user.requests.destroy', $req->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this request?');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn-cancel-request" title="Cancel Request">
-                                            <i class="fa-solid fa-xmark"></i> Cancel
+                                        <button type="submit" class="btn-action btn-delete" title="Delete Request">
+                                            <i class="fa-solid fa-trash"></i> Delete
                                         </button>
                                     </form>
-                                @else
-                                    <span style="color: #829087; font-size: 12px; font-weight: 600;">No action needed</span>
-                                @endif
+                                </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="empty-requests">
+                            <td colspan="7" class="empty-requests">
                                 <i class="fa-solid fa-folder-open"></i>
                                 <strong>No resource requests found</strong>
                                 <span>You have not made any resource requests yet. Use the form above to submit one.</span>

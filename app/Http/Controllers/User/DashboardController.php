@@ -3,18 +3,17 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
-use App\Models\Resource;
-use App\Models\ResourceRequest;
-use App\Models\Allocation;
+use App\Services\DashboardService;
 
 class DashboardController extends Controller
 {
+    public function __construct(
+        protected DashboardService $dashboardService
+    ) {}
+
     public function index()
     {
-        $totalResources = Resource::count();
-        $myRequestsCount = ResourceRequest::count();
-        $myAllocationsCount = Allocation::count();
-
-        return view('User.dashboard', compact('totalResources', 'myRequestsCount', 'myAllocationsCount'));
+        $data = $this->dashboardService->getUserDashboardData(auth()->id());
+        return view('User.dashboard', $data);
     }
 }

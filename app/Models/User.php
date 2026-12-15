@@ -47,4 +47,20 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /**
+     * Get all resource requests submitted by the user.
+     */
+    public function resourceRequests()
+    {
+        return $this->hasMany(ResourceRequest::class);
+    }
+
+    /**
+     * Get all notifications for the user (newest first).
+     */
+    public function notifications()
+    {
+        return $this->hasMany(Notification::class)->latest();
+    }
 }

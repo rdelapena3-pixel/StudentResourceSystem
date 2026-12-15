@@ -1,23 +1,19 @@
 <?php
 
-namespace App\Http\Controllers\admin;
+namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Organization;
-use App\Models\Resource;
-use App\Models\ResourceRequest;
-use App\Models\Allocation;
+use App\Services\DashboardService;
 
 class ReportController extends Controller
 {
+    public function __construct(
+        protected DashboardService $dashboardService
+    ) {}
+
     public function index()
     {
-        $totalOrganizations = Organization::count();
-        $totalResources = Resource::count();
-        $totalRequests = ResourceRequest::count();
-        $totalAllocations = Allocation::count();
-        $recentAllocations = Allocation::with('resourceRequest.organization', 'resourceRequest.resource')->latest()->take(5)->get();
-
-        return view('Admin.Reports', compact('totalOrganizations', 'totalResources', 'totalRequests', 'totalAllocations', 'recentAllocations'));
+        $data = $this->dashboardService->getReportData();
+        return view('Admin.Reports', $data);
     }
 }

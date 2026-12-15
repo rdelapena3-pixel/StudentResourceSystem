@@ -19,6 +19,8 @@
         .sidebar a i { margin-right: 12px; width: 18px; text-align: center; font-size: 15px; }
         .sidebar a:hover, .sidebar a.active { background-color: #15803d; color: #ffffff; transform: translateX(4px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
 
+        .notif-badge { margin-left: auto; background-color: #ef4444; color: #ffffff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+
         .logout-container { padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); }
         .logout-btn { display: flex; align-items: center; justify-content: center; background-color: #fee2e2; color: #dc2626; border: none; padding: 12px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; transition: all 0.2s ease; width: 100%; text-align: center; }
         .logout-btn i { margin-right: 8px; }
@@ -50,6 +52,16 @@
 
             <a href="{{ route('user.allocations.index') }}" class="{{ request()->routeIs('user.allocations.*') ? 'active' : '' }}">
                 <i class="fa-solid fa-box-archive"></i> Allocated Resources
+            </a>
+
+            <a href="{{ route('user.notifications.index') }}" class="{{ request()->routeIs('user.notifications.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-bell"></i> Notifications
+                @php
+                    $unreadNotifCount = \App\Models\Notification::where('user_id', auth()->id())->where('is_read', false)->count();
+                @endphp
+                @if($unreadNotifCount > 0)
+                    <span class="notif-badge">{{ $unreadNotifCount }}</span>
+                @endif
             </a>
         </div>
 

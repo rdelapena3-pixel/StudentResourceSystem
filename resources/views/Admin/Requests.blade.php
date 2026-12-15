@@ -176,7 +176,7 @@
 
     .request-table {
         width: 100%;
-        min-width: 950px;
+        min-width: 1050px;
         border-collapse: collapse;
         white-space: nowrap;
     }
@@ -259,7 +259,39 @@
     .action-group {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 6px;
+    }
+
+    .btn-action-view {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 6px 10px;
+        border: 1px solid #cbe4f5;
+        border-radius: 6px;
+        background: #eef8ff;
+        color: #2b6f95;
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .btn-action-edit {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 6px 10px;
+        border: 1px solid #f0dfa8;
+        border-radius: 6px;
+        background: #fff9e6;
+        color: #9a6a00;
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
     }
 
     .btn-action-approve {
@@ -296,7 +328,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 6px;
+        gap: 5px;
         padding: 6px 10px;
         border: 1px solid #f2cecb;
         border-radius: 6px;
@@ -325,6 +357,140 @@
         color: #236c3a;
         font-size: 14px;
     }
+
+    /* Accept Modal Styling */
+    .custom-modal-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: rgba(20, 40, 29, 0.55);
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+
+    .custom-modal-backdrop.active {
+        display: flex;
+    }
+
+    .custom-modal-box {
+        width: 100%;
+        max-width: 500px;
+        background: #ffffff;
+        border: 1px solid #d6eee0;
+        border-radius: 16px;
+        box-shadow: 0 18px 40px rgba(20, 50, 34, 0.2);
+        overflow: hidden;
+        animation: modalPop 0.18s ease-out;
+    }
+
+    @keyframes modalPop {
+        from { transform: scale(0.95); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    .custom-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 22px;
+        background: linear-gradient(120deg, #e4f8ec, #f0f9ff);
+        border-bottom: 1px solid #d6eee0;
+    }
+
+    .custom-modal-header h3 {
+        margin: 0;
+        color: #1f5c3a;
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    .custom-modal-close {
+        background: transparent;
+        border: none;
+        font-size: 22px;
+        color: #53645a;
+        cursor: pointer;
+        line-height: 1;
+    }
+
+    .custom-modal-body {
+        padding: 20px 22px;
+    }
+
+    .modal-request-summary {
+        padding: 12px 14px;
+        margin-bottom: 15px;
+        background: #f6fbf8;
+        border: 1px solid #dceee2;
+        border-radius: 10px;
+        font-size: 13px;
+        color: #2f4d3b;
+        line-height: 1.6;
+    }
+
+    .custom-modal-body label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #244b35;
+    }
+
+    .custom-modal-textarea {
+        width: 100%;
+        min-height: 115px;
+        padding: 11px 12px;
+        border: 1px solid #cde5d6;
+        border-radius: 10px;
+        font-size: 13px;
+        font-family: inherit;
+        color: #263b2e;
+        line-height: 1.5;
+        resize: vertical;
+        box-sizing: border-box;
+    }
+
+    .custom-modal-textarea:focus {
+        outline: none;
+        border-color: #27834b;
+        box-shadow: 0 0 0 3px rgba(39, 131, 75, 0.12);
+    }
+
+    .custom-modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 14px 22px 18px;
+        border-top: 1px solid #edf3ee;
+    }
+
+    .btn-modal-cancel {
+        padding: 9px 16px;
+        border: 1px solid #d5e2da;
+        border-radius: 8px;
+        background: #f8faf9;
+        color: #53645a;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .btn-modal-confirm {
+        padding: 9px 18px;
+        border: none;
+        border-radius: 8px;
+        background: #27834b;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .btn-modal-confirm:hover {
+        background: #1f6b3c;
+    }
 </style>
 
 <div class="requests-page">
@@ -332,7 +498,7 @@
     <div class="page-heading">
         <div>
             <h2>Resource Requests</h2>
-            <p>Monitor student organization resource requests, approve or reject them.</p>
+            <p>Monitor student organization resource requests, view details, edit, approve, or reject them.</p>
         </div>
     </div>
 
@@ -383,6 +549,7 @@
                 <thead>
                     <tr>
                         <th>ID</th>
+                        <th>Requester</th>
                         <th>Organization</th>
                         <th>Resource</th>
                         <th>Quantity</th>
@@ -396,6 +563,10 @@
                     @forelse($requests as $req)
                         <tr>
                             <td><span class="request-id">#{{ $req->id }}</span></td>
+                            <td>
+                                <span class="request-name">{{ $req->requester_name ?? ($req->user->name ?? 'N/A') }}</span><br>
+                                <small style="color:#829087;">ID: {{ $req->school_id ?? 'N/A' }}</small>
+                            </td>
                             <td><span class="request-name">{{ $req->organization->name ?? 'N/A' }}</span></td>
                             <td>{{ $req->resource->name ?? 'N/A' }}</td>
                             <td>{{ $req->quantity_requested }}</td>
@@ -429,29 +600,45 @@
                             </td>
                             <td>
                                 <div class="action-group">
-                                    <form action="{{ route('admin.requests.update', $req->id) }}" method="POST" style="display:inline;">
-                                        @csrf
-                                        @method('PUT')
-                                        <input type="hidden" name="status" value="Approved">
-                                        <button type="submit" class="btn-action-approve" title="Approve Request">
+                                    <!-- View Details (Always Visible) -->
+                                    <a href="{{ route('admin.requests.show', $req->id) }}" class="btn-action-view" title="View Details">
+                                        <i class="fa-solid fa-eye"></i> View
+                                    </a>
+
+                                    <!-- Edit, Accept, Reject (Shown ONLY when Pending; hidden once Approved/Rejected) -->
+                                    @if($req->status === 'Pending')
+                                        <a href="{{ route('admin.requests.edit', $req->id) }}" class="btn-action-edit" title="Edit Request">
+                                            <i class="fa-solid fa-pen-to-square"></i> Edit
+                                        </a>
+
+                                        <button type="button"
+                                            class="btn-action-approve"
+                                            title="Approve Request & Send Consequences Message"
+                                            onclick="openAcceptModal(
+                                                '{{ route('admin.requests.update', $req->id) }}',
+                                                '{{ addslashes($req->requester_name ?? ($req->user->name ?? 'Student')) }}',
+                                                '{{ addslashes($req->resource->name ?? 'Resource') }}',
+                                                '{{ $req->quantity_requested }}'
+                                            )">
                                             <i class="fa-solid fa-check"></i> Accept
                                         </button>
-                                    </form>
 
-                                    <form action="{{ route('admin.requests.update', $req->id) }}" method="POST" style="display:inline;">
-                                        @csrf
-                                        @method('PUT')
-                                        <input type="hidden" name="status" value="Rejected">
-                                        <button type="submit" class="btn-action-reject" title="Reject Request">
-                                            <i class="fa-solid fa-xmark"></i> Reject
-                                        </button>
-                                    </form>
+                                        <form action="{{ route('admin.requests.update', $req->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to reject this request?');">
+                                            @csrf
+                                            @method('PUT')
+                                            <input type="hidden" name="status" value="Rejected">
+                                            <button type="submit" class="btn-action-reject" title="Reject Request">
+                                                <i class="fa-solid fa-xmark"></i> Reject
+                                            </button>
+                                        </form>
+                                    @endif
 
+                                    <!-- Delete (Always Visible) -->
                                     <form action="{{ route('admin.requests.destroy', $req->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this request?');">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn-delete-request" title="Delete Request">
-                                            <i class="fa-solid fa-trash"></i>
+                                            <i class="fa-solid fa-trash"></i> Delete
                                         </button>
                                     </form>
                                 </div>
@@ -459,7 +646,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="empty-requests">
+                            <td colspan="8" class="empty-requests">
                                 <strong>No resource requests found</strong>
                             </td>
                         </tr>
@@ -470,5 +657,61 @@
     </div>
 
 </div>
+
+<!-- MODAL: Send Consequences Message & Approve Request -->
+<div class="custom-modal-backdrop" id="acceptRequestModal">
+    <div class="custom-modal-box">
+        <div class="custom-modal-header">
+            <h3><i class="fa-solid fa-circle-check" style="color:#27834b;"></i> Approve Request & Notify User</h3>
+            <button type="button" class="custom-modal-close" onclick="closeAcceptModal()">&times;</button>
+        </div>
+
+        <form id="acceptRequestForm" method="POST">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="status" value="Approved">
+
+            <div class="custom-modal-body">
+                <div class="modal-request-summary">
+                    <strong>Requester:</strong> <span id="modalRequesterName"></span><br>
+                    <strong>Item Requested:</strong> <span id="modalResourceName"></span> (<span id="modalQty"></span> unit/s)
+                </div>
+
+                <label for="admin_message">
+                    Message / Consequences Reminder (Lost or Damaged Item):
+                </label>
+                <textarea name="admin_message" id="admin_message" class="custom-modal-textarea" required>Your resource request has been APPROVED. Please be reminded that you and your organization are fully responsible for taking care of the borrowed item(s). Any loss or damage incurred while in your possession will require full replacement or payment of repair/replacement costs.</textarea>
+            </div>
+
+            <div class="custom-modal-footer">
+                <button type="button" class="btn-modal-cancel" onclick="closeAcceptModal()">Cancel</button>
+                <button type="submit" class="btn-modal-confirm">
+                    <i class="fa-solid fa-paper-plane"></i> Confirm Accept & Send
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openAcceptModal(actionUrl, requesterName, resourceName, qty) {
+        document.getElementById('acceptRequestForm').action = actionUrl;
+        document.getElementById('modalRequesterName').textContent = requesterName;
+        document.getElementById('modalResourceName').textContent = resourceName;
+        document.getElementById('modalQty').textContent = qty;
+        document.getElementById('acceptRequestModal').classList.add('active');
+    }
+
+    function closeAcceptModal() {
+        document.getElementById('acceptRequestModal').classList.remove('active');
+    }
+
+    // Close modal when clicking outside the box
+    document.getElementById('acceptRequestModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeAcceptModal();
+        }
+    });
+</script>
 
 @endsection

@@ -221,7 +221,7 @@
 
         .student-quick-links {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 16px;
         }
 
@@ -515,7 +515,7 @@
                                 @forelse($myRecentRequests as $req)
                                     <tr>
                                         <td style="font-weight: 600; color: #1e293b;">{{ $req->resource->name ?? 'N/A' }}</td>
-                                        <td style="text-align: center;">{{ $req->quantity }}</td>
+                                        <td style="text-align: center;">{{ $req->quantity_requested ?? $req->quantity ?? 0 }}</td>
                                         <td style="text-align: center;">
                                             @php $status = strtolower($req->status ?? 'pending'); @endphp
                                             @if($status == 'approved')
@@ -589,6 +589,19 @@
                     <div>
                         <h3>Allocated Resources</h3>
                         <p>Check the resources allocated to you.</p>
+                    </div>
+
+                    <i class="fa-solid fa-chevron-right quick-link-arrow"></i>
+                </a>
+
+                <a href="{{ route('user.notifications.index') }}" class="student-quick-link">
+                    <div class="quick-link-icon">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+
+                    <div>
+                        <h3>Notifications</h3>
+                        <p>View updates and admin messages on your requests.</p>
                     </div>
 
                     <i class="fa-solid fa-chevron-right quick-link-arrow"></i>
